@@ -1,0 +1,87 @@
+{
+  "id": "memory",
+  "name": "Memory",
+  "version": "0.1.0",
+  "api": 1,
+  "entry": "dist/main.mjs",
+  "contributes": {
+    "session": {
+      "tools": [
+        {
+          "name": "memory_list",
+          "description": "List all memory IDs and contents.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Defaults to this project or Super Agent's private memory."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "memory_search",
+          "description": "Grep memory for literal text. Returns IDs and matching lines.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "keyword": {
+                "type": "string",
+                "minLength": 1
+              },
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Defaults to this project or Super Agent's private memory."
+              }
+            },
+            "required": [
+              "keyword"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "memory_item",
+          "description": "Read or change one memory. Supply content only for create and update.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "read",
+                  "update",
+                  "delete"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "content": {
+                "type": "string",
+                "minLength": 1
+              },
+              "projectId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Defaults to this project or Super Agent's private memory."
+              }
+            },
+            "required": [
+              "op",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}
