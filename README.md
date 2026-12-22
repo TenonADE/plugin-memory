@@ -1,6 +1,14 @@
 # plugin-memory
 
-Tenon 的内置记忆插件。默认关闭。在本机插件设置中启用 Memory，或执行 `tenon plugin enable memory`。启用后，宿主会为会话提供三个 MCP 工具。模型决定什么时候调用。插件没有开场提示、自动摘要、目录注入、后台模型或全局记忆。
+Tenon 的内置记忆插件，默认关闭，按会话打开。会话成为 Super Agent 时自动为它打开，其他会话不受影响。普通会话先启用插件，再绑定到该会话。
+
+```sh
+tenon plugin enable memory
+tenon session plugins "$SESSION_ID" --plugin memory
+tenon plugin enable memory --all-sessions true
+```
+
+最后一条是单独的开关，对这台电脑上的所有会话生效，停用插件时复位。已配对的电脑也能远程启停。绑定后，宿主为会话提供三个 MCP 工具。模型决定什么时候调用。插件没有开场提示、自动摘要、目录注入、后台模型或全局记忆。
 
 ## 使用
 
@@ -27,4 +35,4 @@ pnpm install --frozen-lockfile
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
-两个插件都安装依赖后，在 daemon 中执行 `pnpm build:bundled` 组装内置插件，再运行 `pnpm exec vitest run test/builtins.test.ts` 验证实际进程、启停、重启和跨会话隔离。
+全部内置插件都安装依赖后，在 daemon 中执行 `pnpm build:bundled` 组装内置插件，再运行 `pnpm exec vitest run test/builtins.test.ts` 验证实际进程、启停、重启和跨会话隔离。
