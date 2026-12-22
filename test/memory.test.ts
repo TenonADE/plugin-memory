@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { globSync, mkdtempSync, readFileSync, rmSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { decodePluginManifest } from "@tenonade/protocol/plugin-manifest";
 import type { PluginToolArguments } from "@tenonade/protocol/plugin-rpc";
-import { memory } from "../src/memory.ts";
+import { collect, memory } from "../src/memory.ts";
 
 function setup(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "tenon-memory-"));
@@ -56,4 +56,21 @@ test("项目共享，Super Agent 私有记忆仅按会话读取，不能伪造�
   assert.deepEqual(session("s")("memory_list"), []);
   assert.throws(() => agent("memory_list", { projectId: "unbound" }), /outside/);
   assert.throws(() => project("memory_item", { ...create, projectId: "p" }), /outside/);
+});
+
+test("换上下文时提供 Super Agent 自己的记忆，最近修改在前，放不下的只报条数", t => {
+  const dir = mkdtempSync(join(tmpdir(), "tenon-memory-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const scope = { projectId: "p", coordinator: true, projectIds: ["p"] };
+  const item = (id: string, content: string, args: PluginToolArguments = {}) =>
+    memory(dir, { sessionId: "s", name: "memory_item", arguments: { op: "create", id, content, ...args }, projectRoot: "/unused", scope });
+  assert.deepEqual(collect(dir, { sessionId: "s", scope, maxTokens: 100 }).entries, []);
+  item("old", "x".repeat(400));
+  for (const file of globSync(join(dir, "**/*.json"))) utimesSync(file, 1, 1);
+  item("new", "y".repeat(400));
+  item("shared", "project fact", { projectId: "p" });
+  assert.deepEqual(collect(dir, { sessionId: "s", scope, maxTokens: 100 }), { title: "Your memory", omitted: 1,
+    entries: ["new: " + "y".repeat(400)], more: "Read the rest with memory_list or memory_search." });
+  assert.equal(collect(dir, { sessionId: "s", scope, maxTokens: 4000 }).entries.length, 2);
+  assert.throws(() => collect(dir, { sessionId: "s", maxTokens: 100 }), /scope/);
 });

@@ -5,6 +5,7 @@
   "api": 1,
   "entry": "dist/main.mjs",
   "contributes": {
+    "contextRefresh": true,
     "session": {
       "tools": [
         {

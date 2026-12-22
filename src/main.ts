@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline";
 import { decodePluginRpc, type PluginRpcRequest, type PluginRpcResult } from "@tenonade/protocol/plugin-rpc";
-import { memory } from "./memory.ts";
+import { collect, memory } from "./memory.ts";
 
 let dataDir: string;
 function handle(request: PluginRpcRequest): PluginRpcResult {
@@ -13,6 +13,8 @@ function handle(request: PluginRpcRequest): PluginRpcResult {
       return null;
     case "tool.call":
       return { type: "PluginToolResult", text: JSON.stringify(memory(dataDir, request.params)) };
+    case "context.collect":
+      return collect(dataDir, request.params);
     default:
       throw new Error("Unsupported method");
   }
