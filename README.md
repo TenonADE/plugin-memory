@@ -20,7 +20,7 @@ tenon plugin enable memory --all-sessions true
 
 新增和更新必须提供 `content`。新增已有 ID 或更新不存在的 ID 会报错。读取和删除只需操作与 ID。搜索区分大小写，按 `grep -F` 的方式匹配单行，不执行外部命令。
 
-三个工具都接受可选的 `projectId`。普通会话使用当前项目。Super Agent 省略项目时使用自己的私有记忆，指定负责的项目后使用该项目的共享记忆。宿主确认作用域和会话身份，模型不能指定其他 Super Agent 的 ID 或文件路径。
+三个工具都接受可选的 `projectId`。普通会话使用当前项目。Super Agent 省略项目时使用自己的私有记忆，指定负责的项目后使用该项目的共享记忆。Super Agent 的话题可以列出、搜索和读取它的私有记忆，不能修改。宿主确认作用域和会话身份，模型不能指定其他 Super Agent 的 ID 或文件路径。
 
 ## 存储
 

@@ -59,6 +59,7 @@ export function memory(dataDir: string, { name, sessionId, scope, arguments: arg
       return lines.length ? [{ id, lines }] : [];
     });
   }
+  if (scope.readOnly && op !== "read") throw new Error("Topics can only read memory. The main conversation updates it");
   if (name !== "memory_item" || typeof id !== "string" || !id.trim()) throw new Error("Expected a memory ID");
   const file = join(dir, key(id) + ".json");
   if (op === "create" && existsSync(file)) throw new Error("Memory already exists");

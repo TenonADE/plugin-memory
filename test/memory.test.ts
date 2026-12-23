@@ -10,10 +10,10 @@ import { collect, memory } from "../src/memory.ts";
 function setup(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "tenon-memory-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return (sessionId = "s", projectId = "p", coordinator = false) =>
+  return (sessionId = "s", projectId = "p", coordinator = false, readOnly?: true) =>
     (name: string, args: PluginToolArguments = {}) =>
       memory(dir, { sessionId, name, arguments: args, projectRoot: "/unused",
-        scope: { projectId, coordinator, projectIds: coordinator ? ["p", "other"] : [projectId] } });
+        scope: { readOnly, projectId, coordinator, projectIds: coordinator ? ["p", "other"] : [projectId] } });
 }
 
 test("只有三项英文工具定义，操作都要求 ID，不注入提示", () => {
@@ -41,6 +41,21 @@ test("ID 原样保留，新增不覆盖，修改不新增，grep 只按字面量
   assert.throws(() => call(item, { op: "delete" }), /ID/);
   call(item, { id, op: "delete" });
   assert.deepEqual(call("memory_list"), []);
+});
+
+test("话题以主对话的身份读取私有记忆，增改删都被拒绝", t => {
+  const session = setup(t);
+  const main = session("lead", "p", true);
+  const topic = session("lead", "p", true, true);
+  main("memory_item", { id: "a", op: "create", content: "private" });
+  assert.deepEqual(topic("memory_list"), [{ id: "a", content: "private" }]);
+  assert.deepEqual(topic("memory_search", { keyword: "priv" }), [{ id: "a", lines: ["private"] }]);
+  assert.deepEqual(topic("memory_item", { id: "a", op: "read" }), { id: "a", content: "private" });
+  const changes: PluginToolArguments[] = [{ id: "b", op: "create", content: "x" }, { id: "a", op: "update", content: "x" }, { id: "a", op: "delete" }];
+  for (const args of changes) {
+    assert.throws(() => topic("memory_item", args), /only read memory/);
+  }
+  assert.deepEqual(main("memory_list"), [{ id: "a", content: "private" }]);
 });
 
 test("项目共享，Super Agent 私有记忆仅按会话读取，不能伪造作用域", t => {
