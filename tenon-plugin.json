@@ -1,6 +1,6 @@
 {
   "id": "memory",
-  "name": "Memory",
+  "name": { "zh": "记忆", "en": "Memory" },
   "version": "0.1.0",
   "api": 1,
   "entry": "dist/main.mjs",
