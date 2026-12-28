@@ -1,6 +1,6 @@
 # plugin-memory
 
-Tenon 的内置记忆插件，默认关闭，按对话打开。新建 Domo（Super Agent）时自动为它打开，其他对话不受影响。普通对话先启用插件，再在对话设置里打开。
+Tenon 的内置记忆插件，默认关闭，按项目打开。在项目设置里打开后，这个项目的所有对话都能用。新建 Domo（Super Agent）时自动为它打开，其他对话不受影响。CLI 也能只给一个对话打开。
 
 ```sh
 tenon plugin enable memory
