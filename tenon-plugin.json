@@ -1,6 +1,10 @@
 {
   "id": "memory",
   "name": { "zh": "记忆", "en": "Memory" },
+  "description": {
+    "zh": "让 Agent 记住项目和你的要求，需要时自己查找和更新。",
+    "en": "Lets agents remember your projects and preferences, and look them up or update them when needed."
+  },
   "version": "0.1.0",
   "api": 1,
   "entry": "dist/main.mjs",
